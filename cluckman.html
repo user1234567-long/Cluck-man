@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cluck-Man</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body { background: black; margin: 0; overflow: hidden; color: white; font-family: sans-serif; text-align: center; }
+    canvas { background: #111; display: block; margin: 0 auto; }
+    #controls { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+    button { font-size: 20px; padding: 10px; background: orange; border: none; border-radius: 5px; }
+</style>
+</head>
+<body>
+<h1>🐔 Cluck-Man</h1>
+<canvas id="gameCanvas" width="400" height="400"></canvas>
+<div id="controls">
+    <button onclick="move('up')">⬆</button>
+    <button onclick="move('left')">⬅</button>
+    <button onclick="move('down')">⬇</button>
+    <button onclick="move('right')">➡</button>
+</div>
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = { x: 200, y: 200, size: 20, dx: 0, dy: 0 };
+let feed = [];
+for (let i = 0; i < 10; i++) {
+    feed.push({ x: Math.random() * 380, y: Math.random() * 380 });
+}
+
+function move(dir) {
+    if (dir === "up") { player.dx = 0; player.dy = -2; }
+    if (dir === "down") { player.dx = 0; player.dy = 2; }
+    if (dir === "left") { player.dx = -2; player.dy = 0; }
+    if (dir === "right") { player.dx = 2; player.dy = 0; }
+}
+
+function update() {
+    player.x += player.dx;
+    player.y += player.dy;
+
+    if (player.x < 0) player.x = 0;
+    if (player.x > 380) player.x = 380;
+    if (player.y < 0) player.y = 0;
+    if (player.y > 380) player.y = 380;
+
+    for (let i = feed.length - 1; i >= 0; i--) {
+        let f = feed[i];
+        if (Math.abs(player.x - f.x) < 15 && Math.abs(player.y - f.y) < 15) {
+            feed.splice(i, 1);
+        }
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, 400, 400);
+
+    // Player chicken (Pac-Man style)
+    ctx.fillStyle = "yellow";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.size/2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Chicken feed pellets
+    ctx.fillStyle = "white";
+    feed.forEach(f => ctx.fillRect(f.x, f.y, 5, 5));
+}
+
+function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
